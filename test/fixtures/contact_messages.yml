@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  email: MyString
+  subject: MyString
+  message: MyText
+  read_at: 2026-11-29 19:38:06
+
+two:
+  name: MyString
+  email: MyString
+  subject: MyString
+  message: MyText
+  read_at: 2026-11-29 19:38:06

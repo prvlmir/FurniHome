@@ -1,0 +1,163 @@
+<section class="catalog-heading">
+
+  <span class="eyebrow">THE FURNIHOME COLLECTION</span>
+
+  <h1>Find your perfect furniture.</h1>
+
+  <p>
+    Explore our collection of thoughtfully designed
+    furniture for every room in your home.
+  </p>
+
+</section>
+
+<div class="catalog-layout">
+
+  <aside class="catalog-sidebar">
+
+    <h3>Categories</h3>
+
+    <%= link_to "All Furniture",
+        products_path,
+        class: "category-filter #{'active' if params[:category_id].blank?}" %>
+
+    <% @categories.each do |category| %>
+
+      <%= link_to products_path(
+          category_id: category.id,
+          search: params[:search]),
+          class: "category-filter #{'active' if params[:category_id].to_s == category.id.to_s}" do %>
+
+        <%= category.name %>
+        <span>→</span>
+
+      <% end %>
+
+    <% end %>
+
+    <hr>
+
+    <h3>Need help?</h3>
+
+    <p class="muted">
+      Our team is here to help you find the perfect piece.
+    </p>
+
+    <%= link_to "Contact us", contact_path %>
+
+  </aside>
+
+  <section class="catalog-main">
+
+    <div class="catalog-toolbar">
+
+      <%= form_with url: products_path,
+          method: :get,
+          class: "search-form" do |f| %>
+
+        <%= f.hidden_field :category_id,
+            value: params[:category_id] %>
+
+        <%= f.text_field :search,
+            value: params[:search],
+            placeholder: "Search furniture..." %>
+
+        <%= f.submit "Search" %>
+
+        <%= link_to "Reset", products_path,
+            class: "btn btn-outline" %>
+
+      <% end %>
+
+      <p class="muted">
+        <%= pluralize(@products.size, "product") %> found
+      </p>
+
+    </div>
+
+    <% if @products.empty? %>
+
+      <div class="card empty-state">
+        <h2>No products found</h2>
+        <p>Try a different search or category.</p>
+
+        <%= link_to "View all furniture",
+            products_path,
+            class: "btn btn-primary" %>
+      </div>
+
+    <% else %>
+
+      <div class="product-grid catalog-grid">
+
+        <% @products.each do |product| %>
+
+          <article class="product-card">
+
+            <%= link_to product_path(product),
+                class: "product-image" do %>
+
+              <% if product.image_url.present? %>
+
+                <%= image_tag product.image_url,
+                    alt: product.name,
+                    loading: "lazy" %>
+
+              <% else %>
+
+                <div class="image-placeholder">◇</div>
+
+              <% end %>
+
+            <% end %>
+
+            <div class="product-info">
+
+              <span class="product-category">
+                <%= product.category.name %>
+              </span>
+
+              <h3>
+                <%= link_to product.name,
+                    product_path(product) %>
+              </h3>
+
+              <p><%= product.description %></p>
+
+              <% if product.stock > 0 %>
+                <span class="stock-badge in-stock">
+                  In stock
+                </span>
+              <% else %>
+                <span class="stock-badge out-of-stock">
+                  Out of stock
+                </span>
+              <% end %>
+
+              <div class="product-bottom">
+
+                <strong>
+                  <%= number_to_currency(
+                      product.price,
+                      unit: "UAH ",
+                      precision: 0) %>
+                </strong>
+
+                <%= link_to "View →",
+                    product_path(product) %>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        <% end %>
+
+      </div>
+
+    <% end %>
+
+  </section>
+
+</div>

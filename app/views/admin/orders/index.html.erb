@@ -1,0 +1,101 @@
+<div class="card admin-order-detail">
+    <div class="admin-heading">
+
+    <div>
+        <span class="eyebrow muted">SALES MANAGEMENT</span>
+        <h1>Order Management</h1>
+
+        <p class="muted">
+        View and manage customer orders.
+        </p>
+    </div>
+
+    </div>
+
+    <section class="card admin-table-card">
+
+    <div class="section-heading">
+        <h2>All Orders</h2>
+
+        <span class="muted">
+        <%= pluralize(@orders.size, "order") %>
+        </span>
+    </div>
+
+    <% if @orders.empty? %>
+
+        <p>No orders found.</p>
+
+    <% else %>
+
+        <div class="table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+            <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <% @orders.each do |order| %>
+
+                <tr>
+
+                <td>
+                    <strong>#<%= order.id %></strong>
+                </td>
+
+                <td>
+                    <strong><%= order.full_name %></strong>
+                    <small class="admin-table-small">
+                    <%= order.user.email_address %>
+                    </small>
+                </td>
+
+                <td>
+                    <%= order.created_at.strftime("%d.%m.%Y") %>
+                </td>
+
+                <td>
+
+                    <span class="order-status status-<%= order.status.parameterize %>">
+                    <%= order.status %>
+                    </span>
+
+                </td>
+
+                <td>
+                    <strong>
+                    <%= number_to_currency(
+                        order.total, unit: "UAH ") %>
+                    </strong>
+                </td>
+
+                <td>
+                    <%= link_to "Manage",
+                        admin_order_path(order),
+                        class: "btn btn-outline btn-small" %>
+                </td>
+
+                </tr>
+
+            <% end %>
+
+            </tbody>
+
+        </table>
+
+        </div>
+
+    <% end %>
+
+    </section>
+</div>

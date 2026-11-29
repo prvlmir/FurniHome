@@ -1,0 +1,253 @@
+<div class="breadcrumbs">
+
+  <%= link_to "Home", root_path %>
+  <span>/</span>
+
+  <%= link_to "Shopping Cart", cart_path %>
+  <span>/</span>
+
+  <span>Checkout</span>
+
+</div>
+
+<span class="eyebrow muted">COMPLETE YOUR PURCHASE</span>
+<h1>Checkout</h1>
+
+<% if @order.errors.any? %>
+
+  <div class="flash flash-error">
+    <% @order.errors.full_messages.each do |message| %>
+      <p><%= message %></p>
+    <% end %>
+  </div>
+
+<% end %>
+
+<div data-controller="checkout"
+     data-checkout-subtotal-value="<%= @subtotal.to_s %>"
+     data-checkout-fees-value="<%= Order::DELIVERY_FEES.to_json %>">
+
+  <%= form_with model: @order,
+      url: orders_path,
+      class: "shopping-layout" do |f| %>
+
+    <div class="checkout-sections">
+
+      <section class="card checkout-section">
+
+        <div class="checkout-section-title">
+          <span class="step-number">1</span>
+          <h2>Contact Information</h2>
+        </div>
+
+        <div class="form-group">
+
+          <%= f.label :full_name, "Full name" %>
+
+          <%= f.text_field :full_name,
+              required: true,
+              placeholder: "Enter your full name" %>
+
+        </div>
+
+        <div class="form-group">
+
+          <%= f.label :phone, "Phone number" %>
+
+          <%= f.telephone_field :phone,
+              required: true,
+              placeholder: "+380..." %>
+
+        </div>
+
+      </section>
+
+      <section class="card checkout-section">
+
+        <div class="checkout-section-title">
+          <span class="step-number">2</span>
+          <h2>Delivery Method</h2>
+        </div>
+
+        <div class="delivery-options">
+
+          <% Order::DELIVERY_FEES.each do |name, fee| %>
+
+            <label class="checkout-option">
+
+              <%= f.radio_button :delivery_method,
+                  name,
+                  checked: (@order.delivery_method || "Self Pickup") == name,
+                  data: {
+                    action: "change->checkout#update",
+                    checkout_target: "delivery"
+                  } %>
+
+              <span class="option-content">
+
+                <strong><%= name %></strong>
+
+                <small class="muted">
+
+                  <% if name == "Self Pickup" %>
+                    Collect your order yourself.
+                  <% elsif name == "Nova Poshta" %>
+                    Delivery to a Nova Poshta branch.
+                  <% else %>
+                    Delivery directly to your address.
+                  <% end %>
+
+                </small>
+
+              </span>
+
+              <strong>
+                <%= fee.zero? ? "Free" : "#{fee} UAH" %>
+              </strong>
+
+            </label>
+
+          <% end %>
+
+        </div>
+
+        <div class="form-group delivery-address"
+             data-checkout-target="addressGroup">
+
+          <%= f.label :address, "Delivery address" %>
+
+          <%= f.text_area :address,
+              rows: 3,
+              placeholder: "City, street, building or branch number",
+              data: {
+                checkout_target: "address"
+              } %>
+
+        </div>
+
+      </section>
+
+      <section class="card checkout-section">
+
+        <div class="checkout-section-title">
+          <span class="step-number">3</span>
+          <h2>Payment Method</h2>
+        </div>
+
+        <% Order::PAYMENT_METHODS.each do |method| %>
+
+          <label class="checkout-option">
+
+            <%= f.radio_button :payment_method,
+                method,
+                checked: (@order.payment_method || "Cash on Delivery") == method %>
+
+            <span class="option-content">
+
+              <strong><%= method %></strong>
+
+              <small class="muted">
+                <% if method == "Cash on Delivery" %>
+                  Pay when you receive your furniture.
+                <% else %>
+                  Demonstration mode. No actual charge.
+                <% end %>
+              </small>
+
+            </span>
+
+          </label>
+
+        <% end %>
+
+      </section>
+
+    </div>
+
+    <aside class="card order-summary">
+
+      <h2>Your Order</h2>
+
+      <% @cart_items.each do |item| %>
+
+        <div class="checkout-product">
+
+          <% if item.product.image_url.present? %>
+
+            <%= image_tag item.product.image_url,
+                alt: item.product.name %>
+
+          <% end %>
+
+          <div class="checkout-product-info">
+
+            <strong><%= item.product.name %></strong>
+
+            <p class="muted">
+              Quantity: <%= item.quantity %>
+            </p>
+
+            <strong>
+              <%= number_to_currency(
+                  item.subtotal,
+                  unit: "UAH ") %>
+            </strong>
+
+          </div>
+
+        </div>
+
+      <% end %>
+
+      <hr>
+
+      <div class="summary-row">
+
+        <span>Subtotal</span>
+
+        <strong>
+          <%= number_to_currency(
+              @subtotal,
+              unit: "UAH ") %>
+        </strong>
+
+      </div>
+
+      <div class="summary-row">
+
+        <span>Delivery</span>
+
+        <strong data-checkout-target="fee">
+          UAH 0.00
+        </strong>
+
+      </div>
+
+      <hr>
+
+      <div class="summary-total">
+
+        <span>Total</span>
+
+        <strong data-checkout-target="total">
+
+          <%= number_to_currency(
+              @subtotal,
+              unit: "UAH ") %>
+
+        </strong>
+
+      </div>
+
+      <%= f.submit "Place Order",
+          class: "btn btn-primary checkout-btn" %>
+
+      <p class="summary-note">
+        Please check your order details before placing your order.
+      </p>
+
+    </aside>
+
+  <% end %>
+
+</div>

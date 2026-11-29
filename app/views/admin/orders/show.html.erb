@@ -1,0 +1,84 @@
+<h1>Manage Order #<%= @order.id %></h1>
+
+<%= link_to "Back to orders", admin_orders_path %>
+
+<p style="color: green;"><%= notice %></p>
+<p style="color: red;"><%= alert %></p>
+
+<hr>
+
+<h2>Customer Information</h2>
+
+<p>Name: <%= @order.full_name %></p>
+<p>Email: <%= @order.user.email_address %></p>
+<p>Phone: <%= @order.phone %></p>
+<p>Address: <%= @order.address.presence || "Not required" %></p>
+
+<h2>Delivery and Payment</h2>
+
+<p>Delivery: <%= @order.delivery_method %></p>
+<p>Payment: <%= @order.payment_method %></p>
+
+<hr>
+
+<h2>Ordered Products</h2>
+
+<table border="1" cellpadding="10">
+  <thead>
+    <tr>
+      <th>Product</th>
+      <th>Quantity</th>
+      <th>Unit price</th>
+      <th>Subtotal</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @order.order_items.each do |item| %>
+      <tr>
+        <td><%= item.product_name %></td>
+        <td><%= item.quantity %></td>
+
+        <td>
+          <%= number_to_currency(
+              item.unit_price, unit: "UAH ") %>
+        </td>
+
+        <td>
+          <%= number_to_currency(
+              item.subtotal, unit: "UAH ") %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p>
+  Delivery fee:
+  <%= number_to_currency(
+      @order.delivery_fee, unit: "UAH ") %>
+</p>
+
+<h2>
+  Total:
+  <%= number_to_currency(@order.total, unit: "UAH ") %>
+</h2>
+
+<hr>
+
+<h2>Update Order Status</h2>
+
+<p>Current status: <strong><%= @order.status %></strong></p>
+
+<% if @order.next_statuses.any? %>
+  <%= form_with model: [:admin, @order],
+      method: :patch do |f| %>
+
+    <%= f.select :status, @order.next_statuses %>
+
+    <%= f.submit "Update status" %>
+
+  <% end %>
+<% else %>
+  <p>This order is closed.</p>
+<% end %>

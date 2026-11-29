@@ -1,0 +1,72 @@
+<div class="admin-heading">
+
+  <div>
+    <span class="eyebrow muted">CUSTOMER SUPPORT</span>
+    <h1>Customer Message</h1>
+  </div>
+
+  <%= link_to "Back to Inbox",
+      admin_contact_messages_path,
+      class: "btn btn-outline" %>
+
+</div>
+
+<div class="card admin-message">
+
+  <div class="section-heading">
+
+    <h2><%= @message.subject %></h2>
+
+    <% if @message.read? %>
+
+      <span class="stock-badge in-stock">Read</span>
+
+    <% else %>
+
+      <span class="stock-badge low-stock">Unread</span>
+
+    <% end %>
+
+  </div>
+
+  <div class="information-grid">
+
+    <div>
+      <span class="muted">Sender</span>
+      <strong><%= @message.name %></strong>
+    </div>
+
+    <div>
+      <span class="muted">Email address</span>
+      <strong><%= @message.email %></strong>
+    </div>
+
+    <div>
+      <span class="muted">Received</span>
+      <strong>
+        <%= @message.created_at.strftime("%d.%m.%Y %H:%M") %>
+      </strong>
+    </div>
+
+  </div>
+
+  <hr>
+
+  <h3>Message</h3>
+
+  <div class="admin-message-body">
+    <%= simple_format(@message.message) %>
+  </div>
+
+  <% unless @message.read? %>
+
+    <hr>
+
+    <%= button_to "Mark as Read",
+        admin_contact_message_path(@message),
+        method: :patch,
+        class: "btn btn-primary" %>
+
+  <% end %>
+
+</div>

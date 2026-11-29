@@ -1,0 +1,332 @@
+<div class="breadcrumbs">
+  <%= link_to "Home", root_path %>
+  <span>/</span>
+
+  <%= link_to "Furniture", products_path %>
+  <span>/</span>
+
+  <%= link_to @product.category.name,
+      products_path(category_id: @product.category_id) %>
+
+  <span>/</span>
+  <span><%= @product.name %></span>
+</div>
+
+<section class="product-detail">
+
+  <div class="detail-image">
+
+    <% if @product.image_url.present? %>
+
+      <%= image_tag @product.image_url,
+          alt: @product.name %>
+
+    <% else %>
+
+      <div class="image-placeholder">◇</div>
+
+    <% end %>
+
+  </div>
+
+  <div class="detail-info">
+
+    <span class="eyebrow muted">
+      <%= @product.category.name.upcase %> COLLECTION
+    </span>
+
+    <h1><%= @product.name %></h1>
+
+    <% if @reviews.any? %>
+
+      <div class="detail-rating">
+
+        <span class="stars">
+          <%= "★" * @product.average_rating.round %><%= "☆" * (5 - @product.average_rating.round) %>
+        </span>
+
+        <span class="muted">
+          <%= @product.average_rating %>/5
+          (<%= pluralize(@reviews.size, "review") %>)
+        </span>
+
+      </div>
+
+    <% else %>
+
+      <p class="muted">No reviews yet</p>
+
+    <% end %>
+
+    <div class="detail-price">
+
+      <%= number_to_currency(
+          @product.price,
+          unit: "UAH ",
+          precision: 2) %>
+
+    </div>
+
+    <hr>
+
+    <h3>Product Description</h3>
+
+    <p class="detail-description">
+      <%= @product.description %>
+    </p>
+
+    <div class="availability">
+
+      <% if @product.stock > 0 %>
+
+        <span class="stock-badge in-stock">
+          In stock
+        </span>
+
+        <span class="muted">
+          <%= @product.stock %> available
+        </span>
+
+      <% else %>
+
+        <span class="stock-badge out-of-stock">
+          Out of stock
+        </span>
+
+      <% end %>
+
+    </div>
+
+    <div class="purchase-actions">
+
+      <% if @product.stock > 0 %>
+
+        <% if authenticated? %>
+
+          <%= button_to "Add to Cart",
+              cart_items_path(product_id: @product.id),
+              method: :post,
+              class: "btn btn-primary add-to-cart-btn" %>
+
+          <%= link_to "View Cart",
+              cart_path,
+              class: "btn btn-outline" %>
+
+        <% else %>
+
+          <%= link_to "Sign in to purchase",
+              new_session_path,
+              class: "btn btn-primary" %>
+
+        <% end %>
+
+      <% else %>
+
+        <p>This product is currently unavailable.</p>
+
+      <% end %>
+
+    </div>
+
+    <div class="detail-benefits">
+
+      <div>
+        <strong>Flexible Delivery</strong>
+        <p>Choose from pickup, Nova Poshta or courier.</p>
+      </div>
+
+      <div>
+        <strong>Convenient Payment</strong>
+        <p>Choose your preferred payment method at checkout.</p>
+      </div>
+
+      <div>
+        <strong>Customer Support</strong>
+        <p>Contact us if you have any questions.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section class="reviews-section">
+
+  <div class="section-heading">
+
+    <div>
+      <span class="eyebrow">CUSTOMER EXPERIENCES</span>
+      <h2>Customer Reviews</h2>
+    </div>
+
+    <span class="muted">
+      <%= pluralize(@reviews.size, "review") %>
+    </span>
+
+  </div>
+
+  <% if @reviews.any? %>
+
+    <div class="rating-summary card">
+
+      <div class="rating-number">
+        <%= @product.average_rating %>
+      </div>
+
+      <div>
+        <div class="stars">
+          <%= "★" * @product.average_rating.round %><%= "☆" * (5 - @product.average_rating.round) %>
+        </div>
+
+        <p class="muted">
+          Based on <%= pluralize(@reviews.size, "review") %>
+        </p>
+      </div>
+
+    </div>
+
+    <div class="reviews-list">
+
+      <% @reviews.each do |review| %>
+
+        <article class="review-card card">
+
+          <div class="review-header">
+
+            <div class="review-avatar">
+              <%= review.user.name.first.upcase %>
+            </div>
+
+            <div class="review-author">
+              <strong><%= review.user.name %></strong>
+
+              <div class="stars">
+                <%= "★" * review.rating %><%= "☆" * (5 - review.rating) %>
+              </div>
+            </div>
+
+            <span class="muted review-date">
+              <%= review.created_at.strftime("%d.%m.%Y") %>
+            </span>
+
+          </div>
+
+          <p class="review-comment">
+            <%= review.comment %>
+          </p>
+
+          <% if authenticated? && review.user_id == Current.user.id %>
+
+            <%= button_to "Delete review",
+                review_path(review),
+                method: :delete,
+                class: "btn btn-danger btn-small",
+                form: {
+                  data: {
+                    turbo_confirm: "Delete your review?"
+                  }
+                } %>
+
+          <% end %>
+
+        </article>
+
+      <% end %>
+
+    </div>
+
+  <% else %>
+
+    <div class="card empty-state">
+      <h3>No reviews yet</h3>
+      <p>Be the first to share your experience!</p>
+    </div>
+
+  <% end %>
+
+  <% if authenticated? %>
+
+    <% unless @product.reviews.exists?(user: Current.user) %>
+
+      <div class="card review-form">
+
+        <h2>Write a Review</h2>
+
+        <p class="muted">
+          Share your thoughts about this product.
+        </p>
+
+        <%= form_with model: @review,
+            url: product_reviews_path(@product) do |f| %>
+
+          <fieldset class="rating-fieldset">
+
+            <legend>Your rating</legend>
+
+            <div class="star-rating">
+
+                <% (1..5).each do |rating| %>
+
+                <label class="rating-star"
+                        title="<%= rating %> out of 5">
+
+                    <%= f.radio_button :rating,
+                        rating,
+                        checked: (@review.rating || 5) == rating,
+                        required: true,
+                        aria: { label: "#{rating} out of 5 stars" } %>
+
+                    <span aria-hidden="true">★</span>
+
+                </label>
+
+                <% end %>
+
+            </div>
+
+            </fieldset>
+
+          <div class="form-group">
+
+            <%= f.label :comment, "Your review" %>
+
+            <%= f.text_area :comment,
+                rows: 5,
+                required: true,
+                minlength: 5,
+                maxlength: 1000,
+                placeholder: "Tell us about your experience..." %>
+
+          </div>
+
+          <%= f.submit "Submit Review",
+              class: "btn btn-primary" %>
+
+        <% end %>
+
+      </div>
+
+    <% else %>
+
+      <p class="review-notice">
+        You have already reviewed this product.
+      </p>
+
+    <% end %>
+
+  <% else %>
+
+    <div class="card review-form">
+
+      <p>Want to share your experience?</p>
+
+      <%= link_to "Sign in to write a review",
+          new_session_path,
+          class: "btn btn-outline" %>
+
+    </div>
+
+  <% end %>
+
+</section>

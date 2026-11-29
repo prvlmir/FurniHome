@@ -1,0 +1,172 @@
+<div class="breadcrumbs">
+  <%= link_to "Home", root_path %>
+  <span>/</span>
+  <span>Shopping Cart</span>
+</div>
+
+<span class="eyebrow muted">YOUR SELECTION</span>
+<h1>Shopping Cart</h1>
+
+<% if @cart_items.empty? %>
+
+  <div class="card empty-state cart-empty">
+    <span class="empty-icon">🛒</span>
+
+    <h2>Your cart is empty</h2>
+
+    <p>Discover beautiful furniture for your home.</p>
+
+    <%= link_to "Explore Collection",
+        products_path,
+        class: "btn btn-primary" %>
+  </div>
+
+<% else %>
+
+  <div class="shopping-layout">
+
+    <section class="cart-products">
+
+      <div class="section-heading">
+        <h2>Your Items</h2>
+
+        <span class="muted">
+          <%= pluralize(@cart_items.sum(&:quantity), "item") %>
+        </span>
+      </div>
+
+      <% @cart_items.each do |item| %>
+
+        <article class="card cart-item">
+
+          <%= link_to product_path(item.product),
+              class: "cart-item-image" do %>
+
+            <% if item.product.image_url.present? %>
+              <%= image_tag item.product.image_url,
+                  alt: item.product.name %>
+            <% else %>
+              <div class="image-placeholder">◇</div>
+            <% end %>
+
+          <% end %>
+
+          <div class="cart-item-info">
+
+            <span class="product-category">
+              <%= item.product.category.name %>
+            </span>
+
+            <h3>
+              <%= link_to item.product.name,
+                  product_path(item.product) %>
+            </h3>
+
+            <p class="muted">
+              <%= number_to_currency(
+                  item.product.price,
+                  unit: "UAH ") %> per item
+            </p>
+
+            <% if item.quantity > item.product.stock %>
+              <p class="stock-warning">
+                Please adjust the quantity. Only
+                <%= item.product.stock %> available.
+              </p>
+            <% end %>
+
+            <div class="cart-item-actions">
+
+              <% if item.product.stock > 0 %>
+
+                <%= form_with url: cart_item_path(item),
+                    method: :patch,
+                    class: "quantity-form" do |f| %>
+
+                  <%= f.number_field :quantity,
+                      value: item.quantity,
+                      min: 1,
+                      max: item.product.stock,
+                      required: true %>
+
+                  <%= f.submit "Update",
+                      class: "btn btn-outline btn-small" %>
+
+                <% end %>
+
+              <% end %>
+
+              <%= button_to "Remove",
+                  cart_item_path(item),
+                  method: :delete,
+                  class: "remove-btn" %>
+
+            </div>
+
+          </div>
+
+          <div class="cart-item-price">
+
+            <strong>
+              <%= number_to_currency(
+                  item.subtotal,
+                  unit: "UAH ") %>
+            </strong>
+
+          </div>
+
+        </article>
+
+      <% end %>
+
+      <%= link_to "← Continue shopping",
+          products_path,
+          class: "continue-shopping" %>
+
+    </section>
+
+    <aside class="card order-summary">
+
+      <h2>Order Summary</h2>
+
+      <div class="summary-row">
+        <span>Items</span>
+        <strong><%= @cart_items.sum(&:quantity) %></strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+
+        <strong>
+          <%= number_to_currency(@total, unit: "UAH ") %>
+        </strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span class="muted">Calculated at checkout</span>
+      </div>
+
+      <hr>
+
+      <div class="summary-total">
+        <span>Total</span>
+
+        <strong>
+          <%= number_to_currency(@total, unit: "UAH ") %>
+        </strong>
+      </div>
+
+      <%= link_to "Proceed to Checkout →",
+          new_order_path,
+          class: "btn btn-primary checkout-btn" %>
+
+      <p class="summary-note">
+        Flexible delivery and convenient payment options.
+      </p>
+
+    </aside>
+
+  </div>
+
+<% end %>

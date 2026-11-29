@@ -1,0 +1,165 @@
+<div class="admin-heading">
+
+  <div>
+    <span class="eyebrow muted">STORE OVERVIEW</span>
+    <h1>Admin Dashboard</h1>
+    <p class="muted">
+      Manage your furniture store in one place.
+    </p>
+  </div>
+
+  <%= link_to "+ Add Product",
+      new_admin_product_path,
+      class: "btn btn-primary" %>
+
+</div>
+
+<div class="admin-stats">
+
+  <div class="card admin-stat">
+    <span>Total Products</span>
+    <strong><%= @total_products %></strong>
+    <small>Furniture collection</small>
+  </div>
+
+  <div class="card admin-stat">
+    <span>Total Orders</span>
+    <strong><%= @total_orders %></strong>
+    <%= link_to "Manage orders →", admin_orders_path %>
+  </div>
+
+  <div class="card admin-stat">
+    <span>Customers</span>
+    <strong><%= @total_customers %></strong>
+    <small>Registered accounts</small>
+  </div>
+
+  <div class="card admin-stat">
+    <span>Unread Messages</span>
+    <strong><%= @unread_messages %></strong>
+    <%= link_to "View messages →",
+        admin_contact_messages_path %>
+  </div>
+
+</div>
+
+<section class="card admin-table-card">
+
+  <div class="section-heading">
+    <div>
+      <h2>Product Management</h2>
+      <p class="muted">
+        Manage your inventory and furniture collection.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+
+    <table class="admin-table">
+
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <% @products.each do |product| %>
+
+          <tr>
+
+            <td>
+              <div class="admin-product">
+
+                <% if product.image_url.present? %>
+
+                  <%= image_tag product.image_url,
+                      alt: product.name %>
+
+                <% end %>
+
+                <div>
+                  <strong><%= product.name %></strong>
+                  <small>ID: <%= product.id %></small>
+                </div>
+
+              </div>
+            </td>
+
+            <td><%= product.category.name %></td>
+
+            <td>
+              <strong>
+                <%= number_to_currency(
+                    product.price,
+                    unit: "UAH ",
+                    precision: 2) %>
+              </strong>
+            </td>
+
+            <td><%= product.stock %></td>
+
+            <td>
+
+              <% if product.stock.zero? %>
+
+                <span class="stock-badge out-of-stock">
+                  Out of stock
+                </span>
+
+              <% elsif product.stock <= 3 %>
+
+                <span class="stock-badge low-stock">
+                  Low stock
+                </span>
+
+              <% else %>
+
+                <span class="stock-badge in-stock">
+                  In stock
+                </span>
+
+              <% end %>
+
+            </td>
+
+            <td>
+
+              <div class="admin-actions">
+
+                <%= link_to "Edit",
+                    edit_admin_product_path(product),
+                    class: "btn btn-outline btn-small" %>
+
+                <%= button_to "Delete",
+                    admin_product_path(product),
+                    method: :delete,
+                    class: "btn btn-danger btn-small",
+                    form: {
+                      data: {
+                        turbo_confirm: "Delete this product?"
+                      }
+                    } %>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        <% end %>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</section>

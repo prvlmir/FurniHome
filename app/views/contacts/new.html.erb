@@ -1,0 +1,150 @@
+<div class="breadcrumbs">
+
+  <%= link_to "Home", root_path %>
+  <span>/</span>
+  <span>Contact Us</span>
+
+</div>
+
+<section class="contact-heading">
+
+  <span class="eyebrow">LET'S GET IN TOUCH</span>
+
+  <h1>We are here to help.</h1>
+
+  <p>
+    Have a question about our furniture,
+    delivery or your order?
+    We would love to hear from you.
+  </p>
+
+</section>
+
+<div class="contact-layout">
+
+  <aside class="contact-sidebar">
+
+    <div class="card contact-info">
+
+      <span class="eyebrow muted">CUSTOMER CARE</span>
+
+      <h2>Customer Support</h2>
+
+      <p class="muted">
+        Send us a message using the contact form.
+        Our team is here to assist you.
+      </p>
+
+      <hr>
+
+      <h3>Opening Hours</h3>
+
+      <div class="contact-hours">
+        <span>Monday – Friday</span>
+        <strong>09:00 – 18:00</strong>
+      </div>
+
+      <div class="contact-hours">
+        <span>Saturday</span>
+        <strong>10:00 – 15:00</strong>
+      </div>
+
+      <div class="contact-hours">
+        <span>Sunday</span>
+        <strong>Closed</strong>
+      </div>
+
+    </div>
+
+    <div class="contact-promo">
+
+      <h2>Find your perfect piece.</h2>
+
+      <p>Explore our furniture collection.</p>
+
+      <%= link_to "Browse Furniture",
+          products_path,
+          class: "btn hero-btn" %>
+
+    </div>
+
+  </aside>
+
+  <section class="card contact-form">
+
+    <h2>Send Us a Message</h2>
+
+    <p class="muted">
+      Fill out the form below with your question.
+    </p>
+
+    <% if @contact_message.errors.any? %>
+
+      <div class="flash flash-error">
+        <% @contact_message.errors.full_messages.each do |message| %>
+          <p><%= message %></p>
+        <% end %>
+      </div>
+
+    <% end %>
+
+    <%= form_with model: @contact_message,
+        url: contact_path do |f| %>
+
+      <div class="contact-form-grid">
+
+        <div class="form-group">
+
+          <%= f.label :name, "Full name" %>
+
+          <%= f.text_field :name,
+              required: true,
+              maxlength: 100,
+              placeholder: "Your full name" %>
+
+        </div>
+
+        <div class="form-group">
+
+          <%= f.label :email, "Email address" %>
+
+          <%= f.email_field :email,
+              required: true,
+              placeholder: "you@example.com" %>
+
+        </div>
+
+      </div>
+
+      <div class="form-group">
+
+        <%= f.label :subject, "Subject" %>
+
+        <%= f.text_field :subject,
+            required: true,
+            maxlength: 150,
+            placeholder: "How can we help?" %>
+
+      </div>
+
+      <div class="form-group">
+
+        <%= f.label :message, "Your message" %>
+
+        <%= f.text_area :message,
+            rows: 7,
+            required: true,
+            minlength: 10,
+            maxlength: 3000,
+            placeholder: "Tell us more about your question..." %>
+
+      </div>
+
+      <%= f.submit "Send Message",
+          class: "btn btn-primary" %>
+
+    <% end %>
+
+  </section>
+
+</div>

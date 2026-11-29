@@ -1,0 +1,71 @@
+<div class="auth-layout">
+
+  <div class="auth-visual">
+    <div>
+      <span class="eyebrow">WELCOME TO FURNIHOME</span>
+
+      <h2>Make yourself<br>at home.</h2>
+
+      <p>
+        Discover furniture that makes every
+        moment at home feel special.
+      </p>
+    </div>
+  </div>
+
+  <section class="auth-panel">
+
+    <span class="eyebrow muted">YOUR PERSONAL SPACE</span>
+
+    <h1>Welcome back.</h1>
+
+    <p class="muted">
+      Sign in to continue your FurniHome experience.
+    </p>
+
+    <%= form_with url: session_path do |f| %>
+
+      <div class="form-group">
+
+        <%= f.label :email_address, "Email address" %>
+
+        <%= f.email_field :email_address,
+            required: true,
+            autofocus: true,
+            autocomplete: "username",
+            value: params[:email_address],
+            placeholder: "you@example.com" %>
+
+      </div>
+
+      <div class="form-group">
+
+        <%= f.label :password, "Password" %>
+
+        <%= f.password_field :password,
+            required: true,
+            autocomplete: "current-password",
+            placeholder: "Enter your password" %>
+
+      </div>
+
+      <div class="auth-forgot">
+        <%= link_to "Forgot password?", new_password_path %>
+      </div>
+
+      <%= f.submit "Sign In",
+          class: "btn btn-primary auth-submit" %>
+
+    <% end %>
+
+    <div class="auth-divider">
+      <span>New to FurniHome?</span>
+    </div>
+
+    <%= link_to "Create an Account",
+        signup_path,
+        class: "btn btn-outline auth-submit" %>
+
+  </section>
+
+</div>

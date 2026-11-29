@@ -1,0 +1,70 @@
+<div class="breadcrumbs">
+
+  <%= link_to "Home", root_path %>
+  <span>/</span>
+
+  <%= link_to "My Account", profile_path %>
+  <span>/</span>
+
+  <span>Edit Profile</span>
+
+</div>
+
+<div class="card edit-profile-card">
+
+  <span class="eyebrow muted">ACCOUNT SETTINGS</span>
+
+  <h1>Edit Profile</h1>
+
+  <p class="muted">
+    Update your personal information.
+  </p>
+
+  <hr>
+
+  <% if @user.errors.any? %>
+
+    <div class="flash flash-error">
+      <% @user.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+
+  <% end %>
+
+  <%= form_with model: @user,
+      url: profile_path,
+      method: :patch do |f| %>
+
+    <div class="form-group">
+
+      <%= f.label :name, "Full name" %>
+      <%= f.text_field :name, required: true %>
+
+    </div>
+
+    <div class="form-group">
+
+      <%= f.label :email_address, "Email address" %>
+      <%= f.email_field :email_address, disabled: true %>
+
+      <small class="muted">
+        Your email address cannot be changed here.
+      </small>
+
+    </div>
+
+    <div class="profile-form-actions">
+
+      <%= f.submit "Save Changes",
+          class: "btn btn-primary" %>
+
+      <%= link_to "Cancel",
+          profile_path,
+          class: "btn btn-outline" %>
+
+    </div>
+
+  <% end %>
+
+</div>

@@ -1,0 +1,158 @@
+<div class="breadcrumbs">
+  <%= link_to "Home", root_path %>
+  <span>/</span>
+  <span>My Account</span>
+</div>
+
+<span class="eyebrow muted">YOUR PERSONAL SPACE</span>
+<h1>My Account</h1>
+
+<div class="profile-layout">
+
+  <aside class="card profile-sidebar">
+
+    <div class="profile-avatar">
+      <%= @user.name.first.upcase %>
+    </div>
+
+    <h2><%= @user.name %></h2>
+
+    <p class="muted"><%= @user.email_address %></p>
+
+    <span class="stock-badge in-stock">
+      <%= @user.admin? ? "Administrator" : "Customer" %>
+    </span>
+
+    <hr>
+
+    <nav class="profile-navigation">
+
+      <%= link_to "Account Overview",
+          profile_path,
+          class: "category-filter active" %>
+
+      <%= link_to "My Orders",
+          orders_path,
+          class: "category-filter" %>
+
+      <%= link_to "Shopping Cart",
+          cart_path,
+          class: "category-filter" %>
+
+      <%= link_to "Browse Furniture",
+          products_path,
+          class: "category-filter" %>
+
+      <%= link_to "Customer Support",
+          contact_path,
+          class: "category-filter" %>
+
+      <% if @user.admin? %>
+
+        <%= link_to "Admin Dashboard",
+            admin_products_path,
+            class: "category-filter" %>
+
+      <% end %>
+
+    </nav>
+
+    <hr>
+
+    <%= button_to "Sign out",
+        session_path,
+        method: :delete,
+        class: "btn btn-outline" %>
+
+  </aside>
+
+  <div class="profile-main">
+
+    <section class="profile-welcome">
+
+      <span class="eyebrow">WELCOME BACK</span>
+
+      <h2>Hello, <%= @user.name %>!</h2>
+
+      <p>
+        Manage your account and discover your next
+        favorite piece of furniture.
+      </p>
+
+    </section>
+
+    <div class="profile-stats">
+
+      <%= link_to orders_path,
+          class: "card profile-stat" do %>
+
+        <span class="muted">Total Orders</span>
+        <strong><%= @orders_count %></strong>
+        <small>View purchases →</small>
+
+      <% end %>
+
+      <div class="card profile-stat">
+
+        <span class="muted">Written Reviews</span>
+        <strong><%= @reviews_count %></strong>
+        <small>Customer feedback</small>
+
+      </div>
+
+      <%= link_to cart_path,
+          class: "card profile-stat" do %>
+
+        <span class="muted">Items in Cart</span>
+        <strong><%= @cart_count %></strong>
+        <small>View shopping cart →</small>
+
+      <% end %>
+
+    </div>
+
+    <section class="card order-section">
+
+      <div class="section-heading">
+
+        <h2>Personal Information</h2>
+
+        <%= link_to "Edit Profile",
+            edit_profile_path,
+            class: "btn btn-outline" %>
+
+      </div>
+
+      <div class="information-grid">
+
+        <div>
+          <span class="muted">Full name</span>
+          <strong><%= @user.name %></strong>
+        </div>
+
+        <div>
+          <span class="muted">Email address</span>
+          <strong><%= @user.email_address %></strong>
+        </div>
+
+        <div>
+          <span class="muted">Account type</span>
+          <strong>
+            <%= @user.admin? ? "Administrator" : "Customer" %>
+          </strong>
+        </div>
+
+        <div>
+          <span class="muted">Member since</span>
+          <strong>
+            <%= @user.created_at.strftime("%B %d, %Y") %>
+          </strong>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

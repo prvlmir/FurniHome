@@ -1,0 +1,187 @@
+<section class="hero">
+
+  <div class="hero-content">
+
+    <span class="eyebrow">DESIGNED FOR EVERYDAY LIVING</span>
+
+    <h1>Make room for<br>better living.</h1>
+
+    <p>
+      Discover timeless furniture that brings comfort,
+      style and personality to your home.
+    </p>
+
+    <%= link_to "Explore Collection",
+        products_path,
+        class: "btn hero-btn" %>
+
+    <div class="hero-caption">
+      Timeless design. Everyday comfort.
+    </div>
+
+  </div>
+
+</section>
+
+<section class="home-section">
+
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">FIND YOUR STYLE</span>
+      <h2>Shop by Category</h2>
+    </div>
+
+    <%= link_to "View all furniture →", products_path %>
+  </div>
+
+  <% category_icons = {
+    "Sofas" => "🛋️",
+    "Beds" => "🛏️",
+    "Tables" => "▤",
+    "Chairs" => "🪑",
+    "Wardrobes" => "▥",
+    "Armchairs" => "♧"
+  } %>
+
+  <div class="category-grid">
+
+    <% @categories.each do |category| %>
+
+      <%= link_to products_path(category_id: category.id),
+          class: "category-card" do %>
+
+        <span class="category-icon">
+          <%= category_icons.fetch(category.name, "◇") %>
+        </span>
+
+        <h3><%= category.name %></h3>
+
+        <span class="muted">Explore collection →</span>
+
+      <% end %>
+
+    <% end %>
+
+  </div>
+
+</section>
+
+<section class="home-section">
+
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">CURATED FOR YOU</span>
+      <h2>Featured Furniture</h2>
+    </div>
+
+    <%= link_to "Shop all products →", products_path %>
+  </div>
+
+  <div class="product-grid">
+
+    <% @featured_products.each do |product| %>
+
+      <article class="product-card">
+
+        <%= link_to product_path(product),
+            class: "product-image" do %>
+
+          <% if product.image_url.present? %>
+
+            <%= image_tag product.image_url,
+                alt: product.name,
+                loading: "lazy" %>
+
+          <% else %>
+
+            <div class="image-placeholder">
+              <span>
+                <%= category_icons.fetch(
+                    product.category.name, "◇") %>
+              </span>
+            </div>
+
+          <% end %>
+
+        <% end %>
+
+        <div class="product-info">
+
+          <span class="product-category">
+            <%= product.category.name %>
+          </span>
+
+          <h3>
+            <%= link_to product.name,
+                product_path(product) %>
+          </h3>
+
+          <p><%= product.description %></p>
+
+          <div class="product-bottom">
+
+            <strong>
+              <%= number_to_currency(
+                  product.price,
+                  unit: "UAH ",
+                  precision: 0) %>
+            </strong>
+
+            <%= link_to "View →",
+                product_path(product) %>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    <% end %>
+
+  </div>
+
+</section>
+
+<section class="benefits-section">
+
+  <div class="benefit">
+    <span class="benefit-icon">01</span>
+    <h3>Thoughtful Design</h3>
+    <p>Furniture designed for modern everyday living.</p>
+  </div>
+
+  <div class="benefit">
+    <span class="benefit-icon">02</span>
+    <h3>Flexible Delivery</h3>
+    <p>Choose the delivery option that works for you.</p>
+  </div>
+
+  <div class="benefit">
+    <span class="benefit-icon">03</span>
+    <h3>Easy Checkout</h3>
+    <p>A simple and convenient ordering experience.</p>
+  </div>
+
+  <div class="benefit">
+    <span class="benefit-icon">04</span>
+    <h3>Customer Support</h3>
+    <p>We are here to help you find the perfect furniture.</p>
+  </div>
+
+</section>
+
+<section class="home-cta">
+
+  <span class="eyebrow">YOUR HOME, YOUR STYLE</span>
+
+  <h2>Good furniture. Better living.</h2>
+
+  <p>
+    Find something you love and make your space truly yours.
+  </p>
+
+  <%= link_to "Discover FurniHome",
+      products_path,
+      class: "btn btn-primary" %>
+
+</section>

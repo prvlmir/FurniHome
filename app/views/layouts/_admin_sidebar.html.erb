@@ -1,0 +1,59 @@
+<aside class="admin-sidebar">
+
+  <div class="admin-brand">
+    <span class="eyebrow">STORE MANAGEMENT</span>
+    <h2>FurniHome.</h2>
+    <p>Administration Panel</p>
+  </div>
+
+  <div class="admin-user">
+
+    <div class="admin-avatar">
+      <%= Current.user.name.first.upcase %>
+    </div>
+
+    <div>
+      <strong><%= Current.user.name %></strong>
+      <small>Administrator</small>
+    </div>
+
+  </div>
+
+  <nav class="admin-navigation">
+
+    <span class="admin-nav-label">MANAGEMENT</span>
+
+    <%= link_to "Product Management",
+        admin_products_path,
+        class: "admin-nav-link #{'active' if controller_path == 'admin/products'}" %>
+
+    <%= link_to "Order Management",
+        admin_orders_path,
+        class: "admin-nav-link #{'active' if controller_path == 'admin/orders'}" %>
+
+    <%= link_to "Customer Messages",
+        admin_contact_messages_path,
+        class: "admin-nav-link #{'active' if controller_path == 'admin/contact_messages'}" %>
+
+    <span class="admin-nav-label">ACCOUNT</span>
+
+    <%= link_to "My Account",
+        profile_path,
+        class: "admin-nav-link" %>
+
+    <%= link_to "Back to Store",
+        root_path,
+        class: "admin-nav-link" %>
+
+  </nav>
+
+  <div class="admin-sidebar-bottom">
+
+    <%= button_to "Sign out",
+        session_path,
+        method: :delete,
+        class: "admin-logout" %>
+
+  </div>
+
+</aside>

@@ -1,0 +1,15 @@
+one:
+  category: one
+  name: Nordic Sofa
+  description: Comfortable Scandinavian sofa.
+  price: 18999.00
+  stock: 8
+  image_url: null
+
+two:
+  category: two
+  name: Classic Chair
+  description: Natural wooden dining chair.
+  price: 2499.00
+  stock: 24
+  image_url: null

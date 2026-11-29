@@ -1,0 +1,112 @@
+<div class="admin-heading">
+
+  <div>
+    <span class="eyebrow muted">CUSTOMER SUPPORT</span>
+    <h1>Customer Messages</h1>
+
+    <p class="muted">
+      View messages and inquiries from customers.
+    </p>
+  </div>
+
+</div>
+
+<div class="admin-stats message-stats">
+
+  <div class="card admin-stat">
+    <span>Total Messages</span>
+    <strong><%= @messages.size %></strong>
+  </div>
+
+  <div class="card admin-stat">
+    <span>Unread Messages</span>
+    <strong><%= @unread_count %></strong>
+  </div>
+
+</div>
+
+<section class="card admin-table-card">
+
+  <h2>Inbox</h2>
+
+  <% if @messages.empty? %>
+
+    <p>No messages received yet.</p>
+
+  <% else %>
+
+    <div class="table-wrapper">
+
+      <table class="admin-table">
+
+        <thead>
+          <tr>
+            <th>Sender</th>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <% @messages.each do |message| %>
+
+            <tr>
+
+              <td>
+
+                <strong><%= message.name %></strong>
+
+                <small class="admin-table-small">
+                  <%= message.email %>
+                </small>
+
+              </td>
+
+              <td><%= message.subject %></td>
+
+              <td>
+                <%= message.created_at.strftime("%d.%m.%Y") %>
+              </td>
+
+              <td>
+
+                <% if message.read? %>
+
+                  <span class="stock-badge in-stock">
+                    Read
+                  </span>
+
+                <% else %>
+
+                  <span class="stock-badge low-stock">
+                    Unread
+                  </span>
+
+                <% end %>
+
+              </td>
+
+              <td>
+
+                <%= link_to "View Message",
+                    admin_contact_message_path(message),
+                    class: "btn btn-outline btn-small" %>
+
+              </td>
+
+            </tr>
+
+          <% end %>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  <% end %>
+
+</section>

@@ -1,0 +1,93 @@
+<div class="breadcrumbs">
+  <%= link_to "Home", root_path %>
+  <span>/</span>
+  <%= link_to "My Account", profile_path %>
+  <span>/</span>
+  <span>My Orders</span>
+</div>
+
+<span class="eyebrow muted">YOUR PURCHASE HISTORY</span>
+<h1>My Orders</h1>
+
+<p class="muted">
+  View your purchases and track their status.
+</p>
+
+<% if @orders.empty? %>
+
+  <div class="card empty-state">
+
+    <h2>No orders yet</h2>
+
+    <p>Your future purchases will appear here.</p>
+
+    <%= link_to "Explore Collection",
+        products_path,
+        class: "btn btn-primary" %>
+
+  </div>
+
+<% else %>
+
+  <div class="orders-list">
+
+    <% @orders.each do |order| %>
+
+      <article class="card order-history-card">
+
+        <div class="order-history-header">
+
+          <div>
+            <h3>Order #<%= order.id %></h3>
+
+            <p class="muted">
+              <%= order.created_at.strftime("%B %d, %Y") %>
+            </p>
+          </div>
+
+          <span class="order-status status-<%= order.status.parameterize %>">
+            <%= order.status %>
+          </span>
+
+        </div>
+
+        <hr>
+
+        <div class="information-grid">
+
+          <div>
+            <span class="muted">Delivery</span>
+            <strong><%= order.delivery_method %></strong>
+          </div>
+
+          <div>
+            <span class="muted">Payment</span>
+            <strong><%= order.payment_method %></strong>
+          </div>
+
+          <div>
+            <span class="muted">Order total</span>
+
+            <strong>
+              <%= number_to_currency(
+                  order.total, unit: "UAH ") %>
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="order-history-footer">
+
+          <%= link_to "View Order Details →",
+              order_path(order),
+              class: "btn btn-outline" %>
+
+        </div>
+
+      </article>
+
+    <% end %>
+
+  </div>
+
+<% end %>

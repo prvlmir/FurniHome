@@ -1,0 +1,147 @@
+<div class="breadcrumbs">
+  <%= link_to "Home", root_path %>
+  <span>/</span>
+  <%= link_to "My Orders", orders_path %>
+  <span>/</span>
+  <span>Order #<%= @order.id %></span>
+</div>
+
+<div class="order-heading">
+  <div>
+    <span class="eyebrow muted">ORDER DETAILS</span>
+    <h1>Order #<%= @order.id %></h1>
+
+    <p class="muted">
+      Placed on <%= @order.created_at.strftime("%B %d, %Y") %>
+    </p>
+  </div>
+
+  <span class="order-status status-<%= @order.status.parameterize %>">
+    <%= @order.status %>
+  </span>
+</div>
+
+<div class="shopping-layout">
+
+  <div class="order-details">
+
+    <section class="card order-section">
+
+      <h2>Ordered Products</h2>
+
+      <% @order.order_items.includes(:product).each do |item| %>
+
+        <div class="ordered-product">
+
+          <% if item.product.image_url.present? %>
+            <%= image_tag item.product.image_url,
+                alt: item.product_name %>
+          <% end %>
+
+          <div class="ordered-product-info">
+
+            <h3><%= item.product_name %></h3>
+
+            <p class="muted">
+              Quantity: <%= item.quantity %>
+            </p>
+
+            <p class="muted">
+              <%= number_to_currency(
+                  item.unit_price, unit: "UAH ") %> per item
+            </p>
+
+          </div>
+
+          <strong>
+            <%= number_to_currency(
+                item.subtotal, unit: "UAH ") %>
+          </strong>
+
+        </div>
+
+      <% end %>
+
+    </section>
+
+    <section class="card order-section">
+
+      <h2>Customer Information</h2>
+
+      <div class="information-grid">
+
+        <div>
+          <span class="muted">Full name</span>
+          <strong><%= @order.full_name %></strong>
+        </div>
+
+        <div>
+          <span class="muted">Phone number</span>
+          <strong><%= @order.phone %></strong>
+        </div>
+
+        <div>
+          <span class="muted">Delivery address</span>
+          <strong>
+            <%= @order.address.presence || "Not required" %>
+          </strong>
+        </div>
+
+        <div>
+          <span class="muted">Delivery method</span>
+          <strong><%= @order.delivery_method %></strong>
+        </div>
+
+        <div>
+          <span class="muted">Payment method</span>
+          <strong><%= @order.payment_method %></strong>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <aside class="card order-summary">
+
+    <h2>Order Summary</h2>
+
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <strong>
+        <%= number_to_currency(
+            @order.total - @order.delivery_fee,
+            unit: "UAH ") %>
+      </strong>
+    </div>
+
+    <div class="summary-row">
+      <span>Delivery</span>
+      <strong>
+        <%= number_to_currency(
+            @order.delivery_fee, unit: "UAH ") %>
+      </strong>
+    </div>
+
+    <hr>
+
+    <div class="summary-total">
+      <span>Total</span>
+      <strong>
+        <%= number_to_currency(
+            @order.total, unit: "UAH ") %>
+      </strong>
+    </div>
+
+    <%= link_to "Continue Shopping",
+        products_path,
+        class: "btn btn-primary checkout-btn" %>
+
+    <p class="summary-note">
+      <%= link_to "View all my orders", orders_path %>
+    </p>
+
+  </aside>
+
+</div>

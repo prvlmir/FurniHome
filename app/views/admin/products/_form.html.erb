@@ -1,0 +1,104 @@
+<div class="card admin-form">
+
+  <% if product.errors.any? %>
+
+    <div class="flash flash-error">
+      <% product.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+
+  <% end %>
+
+  <%= form_with model: [:admin, product] do |f| %>
+
+    <h2>Product Information</h2>
+
+    <div class="form-group">
+      <%= f.label :name, "Product name" %>
+
+      <%= f.text_field :name,
+          required: true,
+          placeholder: "Enter product name" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :category_id, "Category" %>
+
+      <%= f.collection_select :category_id,
+          Category.order(:name), :id, :name %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :description, "Description" %>
+
+      <%= f.text_area :description,
+          rows: 5,
+          required: true,
+          placeholder: "Describe the product..." %>
+    </div>
+
+    <div class="admin-form-grid">
+
+      <div class="form-group">
+
+        <%= f.label :price, "Price (UAH)" %>
+
+        <%= f.number_field :price,
+            step: 0.01,
+            min: 0.01,
+            required: true %>
+
+      </div>
+
+      <div class="form-group">
+
+        <%= f.label :stock, "Stock quantity" %>
+
+        <%= f.number_field :stock,
+            min: 0,
+            required: true %>
+
+      </div>
+
+    </div>
+
+    <hr>
+
+    <h2>Product Image</h2>
+
+    <% if product.image_url.present? %>
+
+      <%= image_tag product.image_url,
+          alt: product.name,
+          class: "admin-image-preview" %>
+
+    <% end %>
+
+    <div class="form-group">
+
+      <%= f.label :image_url, "Image URL" %>
+
+      <%= f.text_field :image_url,
+          placeholder: "/images/products/example.jpg" %>
+
+      <small class="muted">
+        Enter a local image path or an external image URL.
+      </small>
+
+    </div>
+
+    <div class="profile-form-actions">
+
+      <%= f.submit "Save Product",
+          class: "btn btn-primary" %>
+
+      <%= link_to "Cancel",
+          admin_products_path,
+          class: "btn btn-outline" %>
+
+    </div>
+
+  <% end %>
+
+</div>

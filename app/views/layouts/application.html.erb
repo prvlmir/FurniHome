@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Furnihome" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Furnihome">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+
+    <header class="site-header">
+      <div class="container navbar">
+
+        <%= link_to root_path, class: "brand" do %>
+          Furni<span>Home.</span>
+        <% end %>
+
+        <nav class="main-nav">
+          <%= link_to "Home", root_path %>
+          <%= link_to "Shop", products_path %>
+          <%= link_to "Contact", contact_path %>
+        </nav>
+
+        <div class="nav-actions">
+
+          <% if authenticated? %>
+
+            <% if Current.user.admin? %>
+              <%= link_to "Dashboard",
+                  admin_products_path %>
+            <% end %>
+
+            <%= link_to "My Account", profile_path %>
+
+            <%= link_to cart_path, class: "cart-link" do %>
+              Cart
+              <span class="cart-count">
+                <%= Current.user.cart_items.sum(:quantity) %>
+              </span>
+            <% end %>
+
+            <%= button_to "Sign out",
+                session_path,
+                method: :delete,
+                class: "btn btn-outline" %>
+
+          <% else %>
+
+            <%= link_to "Sign in", new_session_path %>
+
+            <%= link_to "Join us", signup_path,
+                class: "btn btn-primary" %>
+
+          <% end %>
+
+        </div>
+      </div>
+    </header>
+
+    <main class="container page-content">
+
+      <% if notice.present? %>
+        <div class="flash flash-success">
+          <%= notice %>
+        </div>
+      <% end %>
+
+      <% if alert.present? %>
+        <div class="flash flash-error">
+          <%= alert %>
+        </div>
+      <% end %>
+
+      <% if controller_path.start_with?("admin/") %>
+
+        <div class="admin-layout">
+
+          <%= render "layouts/admin_sidebar" %>
+
+          <section class="admin-content">
+            <%= yield %>
+          </section>
+
+        </div>
+
+      <% else %>
+
+        <%= yield %>
+
+      <% end %>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+
+        <div>
+          <h2>FurniHome.</h2>
+          <p>Thoughtfully designed furniture for everyday living.</p>
+        </div>
+
+        <div>
+          <h3>Explore</h3>
+          <%= link_to "Home", root_path %>
+          <%= link_to "Furniture", products_path %>
+          <%= link_to "Contact us", contact_path %>
+        </div>
+
+        <div>
+          <h3>Customer Care</h3>
+          <%= link_to "My Account", profile_path %>
+          <%= link_to "My Orders", orders_path %>
+          <%= link_to "Shopping Cart", cart_path %>
+        </div>
+
+        <div>
+          <h3>Opening Hours</h3>
+          <p>Mon – Fri: 09:00 – 18:00</p>
+          <p>Sat: 10:00 – 15:00</p>
+          <p>Sun: Closed</p>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        &copy; <%= Date.current.year %> FurniHome.
+        All rights reserved.
+      </div>
+    </footer>
+
+  </body>
+</html>
