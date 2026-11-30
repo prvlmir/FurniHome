@@ -10,7 +10,8 @@
 
   <% end %>
 
-  <%= form_with model: [:admin, product] do |f| %>
+  <%= form_with model: [:admin, product],
+    html: { multipart: true } do |f| %>
 
     <h2>Product Information</h2>
 
@@ -73,18 +74,96 @@
           alt: product.name,
           class: "admin-image-preview" %>
 
+      <p class="muted">Current product image</p>
+
     <% end %>
 
-    <div class="form-group">
+    <div class="image-upload"
+        data-controller="image-upload">
 
-      <%= f.label :image_url, "Image URL" %>
+      <%= f.file_field :image_file,
+          accept: "image/jpeg,image/png,image/webp",
+          hidden: true,
+          data: {
+            image_upload_target: "input",
+            action: "change->image-upload#select"
+          } %>
 
-      <%= f.text_field :image_url,
-          placeholder: "/images/products/example.jpg" %>
+      <div class="image-upload-zone"
+          data-image-upload-target="zone"
+          data-action="
+            dragover->image-upload#dragOver
+            dragleave->image-upload#dragLeave
+            drop->image-upload#drop
+          ">
 
-      <small class="muted">
-        Enter a local image path or an external image URL.
-      </small>
+        <svg class="image-upload-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="36"
+            height="36"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+          <path d="M12 16V7"/>
+          <path d="m8 11 4-4 4 4"/>
+          <path d="M20 16.2A4.5 4.5 0 0 0 18 7.5
+                  h-1.3A6 6 0 1 0 4 15.3"/>
+
+        </svg>
+
+        <p class="image-upload-title">
+          Drag &amp; drop your image here
+        </p>
+
+        <p class="image-upload-subtitle">
+          or select a file from your device
+        </p>
+
+        <button type="button"
+                class="image-upload-button"
+                data-action="click->image-upload#browse">
+          Choose Image
+        </button>
+
+        <p class="image-upload-filename"
+          data-image-upload-target="filename"
+          aria-live="polite">
+
+          No file selected
+
+        </p>
+
+        <img class="image-upload-preview"
+            data-image-upload-target="preview"
+            alt="Selected product image"
+            hidden>
+
+        <button type="button"
+                class="image-upload-remove"
+                data-image-upload-target="removeButton"
+                data-action="click->image-upload#clear"
+                hidden>
+
+          Remove selected image
+
+        </button>
+
+        <p class="image-upload-error"
+          data-image-upload-target="error"
+          role="alert"
+          hidden>
+        </p>
+
+        <p class="image-upload-hint">
+          JPG, PNG or WEBP · Max 5 MB
+        </p>
+
+      </div>
 
     </div>
 

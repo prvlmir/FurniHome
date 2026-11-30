@@ -2396,3 +2396,137 @@ a.profile-stat:hover {
   outline-offset: 4px;
   border-radius: 4px;
 }
+
+/* =========================
+   PRODUCT IMAGE UPLOAD
+   ========================= */
+
+.image-upload {
+  margin-bottom: 25px;
+}
+
+.image-upload [hidden] {
+  display: none !important;
+}
+
+.image-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 26px 20px;
+  min-height: 250px;
+
+  background: #f5f6f2;
+  border: 2px dashed #b9c5ba;
+  border-radius: 14px;
+
+  text-align: center;
+
+  transition: background 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.image-upload-zone:hover {
+  border-color: #839788;
+}
+
+.image-upload-zone.is-dragging {
+  background: #e4ece2;
+  border-color: #34463b;
+}
+
+.image-upload-zone.has-image {
+  border-color: #829d87;
+}
+
+.image-upload-icon {
+  color: #34463b;
+  margin-bottom: 12px;
+}
+
+.image-upload-title {
+  color: #34463b;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.image-upload-subtitle {
+  color: #777d77;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.image-upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #34463b;
+  color: #ffffff;
+
+  padding: 14px 22px;
+  border: none;
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.image-upload-button:hover {
+  background: #25382c;
+}
+
+.image-upload-filename {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+
+  font-size: 13px;
+  color: #606860;
+  margin: 12px 0 0;
+}
+
+.image-upload-hint {
+  font-size: 12px;
+  color: #777d77;
+  margin: 10px 0 0;
+}
+
+.image-upload-preview {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  max-height: 240px;
+
+  object-fit: contain;
+
+  border-radius: 10px;
+  margin-top: 20px;
+}
+
+.image-upload-remove {
+  background: transparent;
+  border: none;
+  color: #b64040;
+  font-size: 13px;
+  padding: 10px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.image-upload-remove:hover {
+  background: transparent;
+  color: #922d2d;
+  text-decoration: underline;
+}
+
+.image-upload-error {
+  color: #b64040;
+  font-size: 13px;
+  margin-top: 12px;
+}
