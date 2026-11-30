@@ -2,7 +2,7 @@
 
 **A modern furniture e-commerce platform built with Ruby on Rails.**
 
-Discover furniture, explore collections, manage your shopping cart and place orders through a clean, responsive storefront. FurniHome also includes an administration dashboard for managing products, inventory, orders and customer messages.
+Discover furniture, explore collections, manage your shopping cart and place orders through a clean, responsive storefront. FurniHome also includes an administration dashboard for managing products, inventory, orders and customer messages, with cloud-based product image uploads.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20FurniHome-34463B?style=for-the-badge&logo=render&logoColor=white)](https://furnihome.onrender.com/)
 
@@ -14,6 +14,7 @@ Discover furniture, explore collections, manage your shopping cart and place ord
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Production-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-Hosting-000000?style=flat-square&logo=render&logoColor=white)
 ![Neon](https://img.shields.io/badge/Neon-Database-00E599?style=flat-square&logoColor=black)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-Image%20Storage-3448C5?style=flat-square&logo=cloudinary&logoColor=white)
 ![Stimulus](https://img.shields.io/badge/Stimulus-JavaScript-77E8B9?style=flat-square&logo=stimulus&logoColor=black)
 ![Minitest](https://img.shields.io/badge/Minitest-27%20tests%20passed-2E7D32?style=flat-square)
 
@@ -24,7 +25,7 @@ Discover furniture, explore collections, manage your shopping cart and place ord
 ### Storefront
 
 - Customer registration, sign-in and sign-out
-- Furniture catalog with six categories and twelve sample products
+- Furniture catalog with six categories and twelve initial seed products, expandable through the admin dashboard
 - Product search and category filtering
 - Product details, availability and customer reviews
 - Interactive five-star rating system
@@ -39,6 +40,11 @@ Discover furniture, explore collections, manage your shopping cart and place ord
 
 - Role-based access to the administration dashboard
 - Product creation, editing and deletion (subject to order history constraints)
+- Product image uploads directly from the administrator’s device, without manually entering image URLs
+- Drag-and-drop upload area, file selection, image preview, filename display and selection removal
+- Image replacement during product editing, with existing images retained when no new file is selected
+- JPEG, PNG and WebP validation with a 5 MB file size limit
+- Persistent cloud image storage via Cloudinary
 - Inventory monitoring and low-stock indicators
 - Order management with controlled status transitions
 - Stock restoration when an eligible order is cancelled
@@ -55,6 +61,8 @@ Discover furniture, explore collections, manage your shopping cart and place ord
 | **Customer account** | **Admin dashboard** |
 | ![Account](docs/screenshots/account.png) | ![Dashboard](docs/screenshots/admin.png) |
 
+The screenshots show the original storefront and administration layout; the latest image upload component is available in the live application for administrators.
+
 ## Technology stack
 
 | Layer | Technology |
@@ -63,8 +71,9 @@ Discover furniture, explore collections, manage your shopping cart and place ord
 | Database | SQLite (development/test), PostgreSQL (production), Active Record |
 | Hosting | Render, Puma, HTTPS |
 | Cloud database | Neon PostgreSQL, Frankfurt |
+| Media storage | Cloudinary, Cloudinary Ruby SDK |
 | Frontend | HTML, ERB, custom CSS |
-| Interactivity | Hotwire / Turbo, Stimulus |
+| Interactivity | Hotwire / Turbo, Stimulus (including image upload preview and drag-and-drop) |
 | Authentication | Rails authentication, bcrypt password hashing |
 | Testing | Minitest |
 | Development environment | Ubuntu, WSL 2, Visual Studio Code |
@@ -81,10 +90,10 @@ furnihome/
 │   ├── models/          # Data models, relationships and validations
 │   ├── views/           # ERB templates and shared layouts
 │   ├── assets/          # CSS stylesheets
-│   └── javascript/      # Stimulus controllers
+│   └── javascript/      # Stimulus controllers (including image_upload_controller.js)
 ├── config/              # Routes and application configuration
 ├── db/                  # Migrations and seed data
-├── public/images/       # Storefront and product photography
+├── public/images/       # Bundled storefront and initial product photography
 ├── test/                # Controller, model and integration tests
 └── docs/screenshots/    # User interface previews
 ```
@@ -93,12 +102,25 @@ furnihome/
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|HTTPS| R[Render: Rails / Puma]
+    U[Browser] -->|HTTPS / multipart upload| R[Render: Rails / Puma]
     G[GitHub: main branch] -->|Deployment| R
     R -->|SQL over TLS| N[(Neon PostgreSQL)]
+    R -->|Authenticated image upload| C[Cloudinary]
+    C -->|Secure image URL| R
+    U -->|HTTPS image delivery| C
 ```
 
-Development and automated tests use separate local SQLite databases. The hosted application uses PostgreSQL on Neon. Product photographs are included in the repository, while customer accounts, orders, reviews and other application data are stored in the cloud database. Production uses in-memory caching and asynchronous in-process jobs suitable for a single-instance demonstration; unfinished jobs are not durable across restarts.
+Development and automated tests use separate local SQLite databases. The hosted application uses PostgreSQL on Neon. Initial product photographs are included in the repository. Newly uploaded photographs are stored in Cloudinary, and their HTTPS URLs are saved in the existing `Product.image_url` field. Customer accounts, orders, reviews and other application data are stored in the cloud database. Uploaded photographs are not dependent on Render’s temporary local filesystem. Production uses in-memory caching and asynchronous in-process jobs suitable for a single-instance demonstration; unfinished jobs are not durable across restarts.
+
+### Product image upload workflow
+
+1. An administrator chooses or drops a JPEG, PNG or WebP file into the product form.
+2. The Stimulus controller displays the filename and a local preview, and checks file type and size before submission.
+3. The Rails controller verifies administrator access, validates the product and checks the uploaded file’s detected MIME type and size (maximum 5 MB).
+4. The Cloudinary Ruby SDK uploads the image from the server using private credentials.
+5. Rails saves the returned HTTPS image URL in `Product.image_url`; the storefront displays the image using that URL.
+
+Existing bundled images remain supported. No additional database column or migration is required for this feature. Selecting a new file replaces the product’s image URL; removing a selection before saving does not delete the existing image.
 
 ### Database entities
 
@@ -141,6 +163,25 @@ Linux, macOS or WSL 2 is recommended for local development.
 
 4. Open [http://localhost:3000](http://localhost:3000) and create a customer account.
 
+### Configure image uploads (optional for local browsing)
+
+Create a Cloudinary account and obtain its `CLOUDINARY_URL` from the API keys section. The value has the following format (placeholders only):
+
+```text
+cloudinary://API_KEY:API_SECRET@CLOUD_NAME
+```
+
+For Bash or WSL, stop the running Rails server and set the variable without printing or recording the secret in your command history:
+
+```bash
+read -rsp "Enter CLOUDINARY_URL: " CLOUDINARY_URL
+echo
+export CLOUDINARY_URL
+bin/rails server
+```
+
+The existing sample images and normal storefront features do not require this configuration. Uploading or replacing a product image through the administration form requires valid Cloudinary credentials. Keep the variable private and restart the server in the configured shell.
+
 ### Create an administrator
 
 Open the Rails console:
@@ -181,7 +222,7 @@ Recorded local test results (November 29, 2026):
 | Application integration tests | 10 | 34 | 0 | 0 |
 | Complete suite | 27 | 93 | 0 | 0 |
 
-The tests cover authentication, registration, product browsing, cart operations, checkout, reviews, contact messages and customer access restrictions.
+The tests cover authentication, registration, product browsing, cart operations, checkout, reviews, contact messages and customer access restrictions. Cloudinary uploads and the custom image picker were additionally checked manually during development. Creating products with uploaded images on the hosted application was also confirmed. The existing 27-test suite does not include dedicated automated Cloudinary or browser drag-and-drop tests.
 
 ## Production deployment
 
@@ -192,6 +233,7 @@ The public demonstration is hosted at **[furnihome.onrender.com](https://furniho
 | Hosting service | Render Web Service (Free) |
 | Region | Frankfurt |
 | Database | Neon PostgreSQL (Free) |
+| Image storage | Cloudinary |
 | Branch | `main` |
 | Build command | `bin/render-build.sh` |
 | Start command | `bin/rails server -b 0.0.0.0` |
@@ -202,8 +244,11 @@ Configure these environment variables privately in Render:
 - `WEB_CONCURRENCY=0`
 - `DATABASE_URL` — the direct Neon PostgreSQL connection URL
 - `RAILS_MASTER_KEY` — the key matching the application's encrypted credentials
+- `CLOUDINARY_URL` — the private Cloudinary connection string
 
 Never commit credentials or connection strings. Initialize and seed a new production database once using a secure environment with the appropriate production variables. The build script installs dependencies, compiles assets and runs migrations; it does not reseed the database on each deploy.
+
+Updates pushed to `main` can be deployed automatically when Render Auto-Deploy is enabled, or deployed manually from the Render dashboard. Configure `CLOUDINARY_URL` before deploying the image upload feature.
 
 The first recorded deployment completed in 1 minute 26 seconds and the server returned HTTP 200 OK. Manual smoke testing of the hosted storefront and administration workflows was reported successful. The automated test counts above refer to the local SQLite test suite, not an automated PostgreSQL test run.
 
@@ -216,11 +261,12 @@ FurniHome is an academic coursework and portfolio project, developed as a functi
 - Contact messages are stored in the application database; external email delivery is not configured.
 - The application has been tested locally and manually on the hosted demonstration. It is not intended for real commercial transactions.
 - Password reset email delivery is not configured.
-- The free hosting instance may sleep when inactive, causing a delayed first response. Persistent application data is stored separately in Neon.
+- The free hosting instance may sleep when inactive, causing a delayed first response. Persistent application data is stored separately in Neon and uploaded photographs in Cloudinary.
+- Replacing or deleting a product does not currently remove its previous image from Cloudinary automatically. Unused assets can be managed manually in the Cloudinary Media Library.
 
 ## Image credits
 
-The demo storefront uses illustrative stock photography from [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels.com/legal-pages/license). The images remain subject to their respective licenses and are used to illustrate fictional furniture listings.
+The demo storefront uses illustrative stock photography from [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels.com/legal-pages/license). The stock images remain subject to their respective licenses and are used to illustrate fictional furniture listings. Additional demonstration product images (Haven Armchair and Oakwood Coffee Table) were generated with AI and are illustrative rather than photographs of actual products.
 
 ---
 
