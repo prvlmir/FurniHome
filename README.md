@@ -16,7 +16,7 @@ Discover furniture, explore collections, manage your shopping cart and place ord
 ![Neon](https://img.shields.io/badge/Neon-Database-00E599?style=flat-square&logoColor=black)
 ![Cloudinary](https://img.shields.io/badge/Cloudinary-Image%20Storage-3448C5?style=flat-square&logo=cloudinary&logoColor=white)
 ![Stimulus](https://img.shields.io/badge/Stimulus-JavaScript-77E8B9?style=flat-square&logo=stimulus&logoColor=black)
-![Minitest](https://img.shields.io/badge/Minitest-27%20tests%20passed-2E7D32?style=flat-square)
+![Minitest](https://img.shields.io/badge/Minitest-36%20tests%20passed-2E7D32?style=flat-square)
 
 ![FurniHome homepage](docs/screenshots/home.png)
 
@@ -31,6 +31,8 @@ Discover furniture, explore collections, manage your shopping cart and place ord
 - Interactive five-star rating system
 - Persistent shopping cart with stock validation
 - Checkout with delivery and payment selection
+- International phone input with country flags, searchable country codes and automatic formatting
+- Client-side phone validation and server-side validation with Phonelib; valid numbers are stored in E.164 format
 - Dynamic delivery fee and order total preview
 - Personal account, profile editing and order history
 - Customer support contact form
@@ -61,7 +63,7 @@ Discover furniture, explore collections, manage your shopping cart and place ord
 | **Customer account** | **Admin dashboard** |
 | ![Account](docs/screenshots/account.png) | ![Dashboard](docs/screenshots/admin.png) |
 
-The screenshots show the original storefront and administration layout; the latest image upload component is available in the live application for administrators.
+The screenshots show the original storefront and administration layout. The latest international phone input is available in the live checkout, and the image upload component is available to administrators.
 
 ## Technology stack
 
@@ -74,6 +76,7 @@ The screenshots show the original storefront and administration layout; the late
 | Media storage | Cloudinary, Cloudinary Ruby SDK |
 | Frontend | HTML, ERB, custom CSS |
 | Interactivity | Hotwire / Turbo, Stimulus (including image upload preview and drag-and-drop) |
+| Phone input and validation | intl-tel-input 25.3.1 (via CDN), Phonelib |
 | Authentication | Rails authentication, bcrypt password hashing |
 | Testing | Minitest |
 | Development environment | Ubuntu, WSL 2, Visual Studio Code |
@@ -90,7 +93,7 @@ furnihome/
 │   ├── models/          # Data models, relationships and validations
 │   ├── views/           # ERB templates and shared layouts
 │   ├── assets/          # CSS stylesheets
-│   └── javascript/      # Stimulus controllers (including image_upload_controller.js)
+│   └── javascript/      # Stimulus controllers (image upload and phone input)
 ├── config/              # Routes and application configuration
 ├── db/                  # Migrations and seed data
 ├── public/images/       # Bundled storefront and initial product photography
@@ -121,6 +124,16 @@ Development and automated tests use separate local SQLite databases. The hosted 
 5. Rails saves the returned HTTPS image URL in `Product.image_url`; the storefront displays the image using that URL.
 
 Existing bundled images remain supported. No additional database column or migration is required for this feature. Selecting a new file replaces the product’s image URL; removing a selection before saving does not delete the existing image.
+
+### International phone number workflow
+
+1. Checkout displays a searchable country selector with flags and calling codes, defaulting to Ukraine.
+2. The intl-tel-input library formats and checks the entered number in the browser.
+3. A Stimulus controller submits the full international number rather than just the local digits.
+4. The `Order` model uses Phonelib to validate and normalize new or changed phone numbers. Invalid or empty values are rejected.
+5. Valid numbers are stored in the existing `Order.phone` field in E.164 format (for example, `+380671234567`). No database migration is required.
+
+The country selector applies to telephone numbers only; it does not change the supported delivery methods. Format validation does not verify ownership or reachability of a number. Existing orders with unchanged legacy phone values can still undergo status updates. The browser widget requires access to jsDelivr to load its assets; server-side validation remains active independently.
 
 ### Database entities
 
@@ -215,14 +228,21 @@ Run the application-specific integration tests:
 bin/rails test test/integration/furnihome_test.rb
 ```
 
-Recorded local test results (November 29, 2026):
+Run the dedicated phone validation tests:
+
+```bash
+bin/rails test test/models/order_test.rb
+```
+
+Recorded local test results (December 2, 2026):
 
 | Test suite | Tests | Assertions | Failures | Errors |
 | --- | ---: | ---: | ---: | ---: |
-| Application integration tests | 10 | 34 | 0 | 0 |
-| Complete suite | 27 | 93 | 0 | 0 |
+| Complete suite | 36 | 113 | 0 | 0 |
 
-The tests cover authentication, registration, product browsing, cart operations, checkout, reviews, contact messages and customer access restrictions. Cloudinary uploads and the custom image picker were additionally checked manually during development. Creating products with uploaded images on the hosted application was also confirmed. The existing 27-test suite does not include dedicated automated Cloudinary or browser drag-and-drop tests.
+All 36 tests passed with zero skips in approximately 1.37 seconds. Nine model tests cover Ukrainian, Polish and German numbers, normalization to E.164, formatted input, and rejection of alphabetic, short, invalid international and empty values.
+
+The tests cover authentication, registration, product browsing, cart operations, checkout, reviews, contact messages and customer access restrictions. Cloudinary uploads and the custom image picker were additionally checked manually during development. Creating products with uploaded images on the hosted application was also confirmed. The phone selector and successful Ukrainian and Polish checkout flows were also checked manually locally; the updated deployment was subsequently checked by the developer. The automated suite does not include dedicated browser tests for the phone selector or drag-and-drop component, or automated Cloudinary upload tests.
 
 ## Production deployment
 
@@ -257,6 +277,7 @@ The first recorded deployment completed in 1 minute 26 seconds and the server re
 FurniHome is an academic coursework and portfolio project, developed as a functional, publicly hosted demonstration of an e-commerce application.
 
 - Online payment is a demonstration option; no real payments are processed.
+- International phone formatting is supported, but numbers are not verified via SMS and delivery options remain unchanged.
 - Delivery methods and rates are simulated rather than connected to shipping APIs.
 - Contact messages are stored in the application database; external email delivery is not configured.
 - The application has been tested locally and manually on the hosted demonstration. It is not intended for real commercial transactions.
