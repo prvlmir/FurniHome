@@ -111,7 +111,7 @@ class FurnihomeTest < ActionDispatch::IntegrationTest
       post orders_url, params: {
         order: {
           full_name: "Integration Customer",
-          phone: "+380000000000",
+          phone: "+380671234567",
           address: "Test Street 10",
           delivery_method: "Nova Poshta",
           payment_method: "Cash on Delivery"

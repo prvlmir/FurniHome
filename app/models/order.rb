@@ -23,6 +23,10 @@ class Order < ApplicationRecord
 
   validates :full_name, :phone, presence: true
 
+  before_validation :normalize_phone_number, if: :phone_needs_validation?
+
+  validate :validate_phone_number, if: :phone_needs_validation?
+
   validates :address, presence: true,
             unless: -> { delivery_method == "Self Pickup" }
 
@@ -49,4 +53,25 @@ class Order < ApplicationRecord
       []
     end
   end
+  private
+
+    def phone_needs_validation?
+      new_record? || will_save_change_to_phone?
+    end
+
+    def normalize_phone_number
+      return if phone.blank?
+      return unless phone.match?(/\A\+?[0-9 ()-]+\z/)
+
+      parsed_phone = Phonelib.parse(phone, "UA")
+      self.phone = parsed_phone.full_e164 if parsed_phone.valid?
+    end
+
+    def validate_phone_number
+      return if phone.blank?
+
+      unless phone.match?(/\A\+[1-9][0-9]{1,14}\z/) && Phonelib.valid?(phone)
+        errors.add(:phone, "must be a valid phone number")
+      end
+    end
 end

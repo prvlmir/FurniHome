@@ -50,13 +50,18 @@
 
         </div>
 
-        <div class="form-group">
+        <div class="form-group" data-controller="phone">
 
           <%= f.label :phone, "Phone number" %>
 
           <%= f.telephone_field :phone,
               required: true,
-              placeholder: "+380..." %>
+              autocomplete: "tel",
+              data: { phone_target: "input" } %>
+
+          <small class="phone-hint">
+            Select your country and enter your phone number.
+          </small>
 
         </div>
 

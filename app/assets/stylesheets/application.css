@@ -2530,3 +2530,98 @@ a.profile-stat:hover {
   font-size: 13px;
   margin-top: 12px;
 }
+
+/* International phone input */
+
+.iti {
+  width: 100%;
+  --iti-hover-color: #edf2ed;
+  --iti-border-color: #dce2dc;
+  --iti-dropdown-bg: #ffffff;
+  --iti-dialcode-color: #637369;
+}
+
+.iti input[type="tel"] {
+  width: 100%;
+}
+
+/* Country selector */
+
+.iti .iti__selected-country {
+  background: transparent !important;
+  color: #34463b !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 8px 0 0 8px;
+  height: 100%;
+}
+
+.iti .iti__selected-country:hover {
+  background: #edf2ed !important;
+}
+
+.iti .iti__selected-country-primary {
+  background: transparent !important;
+  padding: 0 10px;
+}
+
+.iti .iti__selected-dial-code {
+  background: transparent !important;
+  color: #34463b !important;
+  font-size: 14px;
+  font-weight: 500;
+  padding-right: 10px;
+}
+
+.iti .iti__arrow {
+  border-top-color: #637369;
+}
+
+.iti .iti__arrow--up {
+  border-bottom-color: #637369;
+}
+
+/* Country dropdown */
+
+.iti .iti__dropdown-content {
+  background: #ffffff;
+  border: 1px solid #dce2dc;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  margin-top: 6px;
+  overflow: hidden;
+  z-index: 1000;
+}
+
+.iti .iti__search-input {
+  background: #f8faf7;
+  border: none;
+  border-bottom: 1px solid #dce2dc;
+  border-radius: 0;
+  padding: 12px;
+  outline: none;
+  box-shadow: none;
+}
+
+.iti .iti__country-list {
+  max-height: 240px;
+  margin: 0;
+}
+
+.iti .iti__country {
+  padding: 10px 12px;
+  color: #34463b;
+  font-size: 14px;
+}
+
+.iti .iti__country.iti__highlight {
+  background-color: #edf2ed;
+}
+
+.phone-hint {
+  display: block;
+  margin-top: 7px;
+  font-size: 12px;
+  color: #78857b;
+}
